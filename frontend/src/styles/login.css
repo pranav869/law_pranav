@@ -1,0 +1,140 @@
+/* This class styles the main container that holds the entire login page */
+.login-container{
+
+    /* height: 100vh makes the container take the full height of the screen
+       vh = viewport height (1vh = 1% of screen height) */
+    height: 100vh;
+
+    /* display:flex activates the Flexbox layout system
+       Flexbox is used to align elements easily */
+    display: flex;
+
+    /* justify-content:center horizontally centers the content */
+    justify-content: center;
+
+    /* align-items:center vertically centers the content */
+    align-items: center;
+
+    /* linear-gradient creates a gradient background
+       135deg = direction of gradient
+       #4facfe and #00f2fe are the two colors */
+    background: linear-gradient(135deg,#4facfe,#00f2fe);
+}
+
+
+
+/* This styles the white box that contains the login form */
+.login-box{
+
+    /* background color of the login card */
+    background: white;
+
+    /* padding creates space inside the box between content and border
+       40px means 40 pixels of space on all sides */
+    padding: 40px;
+
+    /* width sets the size of the login card */
+    width: 350px;
+
+    /* border-radius makes the corners rounded */
+    border-radius: 10px;
+
+    /* box-shadow adds a shadow around the box
+       0px → horizontal shadow
+       10px → vertical shadow
+       30px → blur amount
+       rgba controls shadow color and transparency */
+    box-shadow: 0px 10px 30px rgba(0,0,0,0.2);
+}
+
+
+
+/* Styles the login title */
+.login-box h2{
+
+    /* center align the heading text */
+    text-align: center;
+
+    /* space below the heading */
+    margin-bottom: 25px;
+}
+
+
+
+/* Styles labels like Email, Password, Login As */
+.login-box label{
+
+    /* makes text bold */
+    font-weight: bold;
+
+    /* adds space above the label */
+    margin-top: 10px;
+
+    /* display:block makes the label take the full width line
+       so the input appears below it */
+    display: block;
+}
+
+
+
+/* Styles both input fields and the dropdown */
+.login-box input,
+.login-box select{
+
+    /* width:100% makes the input fill the login box width */
+    width: 100%;
+
+    /* padding adds space inside the input box */
+    padding: 10px;
+
+    /* small space above input */
+    margin-top: 5px;
+
+    /* space below input */
+    margin-bottom: 15px;
+
+    /* rounded edges for inputs */
+    border-radius: 5px;
+
+    /* border around input fields */
+    border: 1px solid #ccc;
+}
+
+
+
+/* Styles the login button */
+.login-box button{
+
+    /* width:100% makes the button stretch across the box */
+    width: 100%;
+
+    /* padding makes the button taller */
+    padding: 12px;
+
+    /* button background color */
+    background: #4facfe;
+
+    /* removes default browser border */
+    border: none;
+
+    /* rounded corners */
+    border-radius: 5px;
+
+    /* button text color */
+    color: white;
+
+    /* increase text size */
+    font-size: 16px;
+
+    /* cursor:pointer changes cursor to hand icon */
+    cursor: pointer;
+}
+
+
+
+/* This runs when the mouse hovers over the button */
+.login-box button:hover{
+
+    /* change button color when hovering */
+    background: #2f8ef7;
+}
