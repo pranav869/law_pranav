@@ -2,10 +2,7 @@ import "../../styles/MyCases.css";
 
 function MyCases(props) {
   const currentCases = props.cases;
-
-  const requestedCases = props.caseRequests.filter(function (singleRequest) {
-    return singleRequest.clientEmail === props.clientEmail;
-  });
+  const requestedCases = props.caseRequests;
 
   return (
     <div className="my-cases-page">
@@ -59,11 +56,13 @@ function MyCases(props) {
           <table className="case-table">
             <thead>
               <tr>
+                <th>Admin Email</th>
                 <th>Title</th>
                 <th>Category</th>
                 <th>Court</th>
                 <th>Urgency</th>
                 <th>Status</th>
+                <th>Case ID</th>
               </tr>
             </thead>
 
@@ -71,11 +70,21 @@ function MyCases(props) {
               {requestedCases.map(function (singleRequest) {
                 return (
                   <tr key={singleRequest.id}>
+                    <td>{singleRequest.adminEmail || "Not assigned"}</td>
                     <td>{singleRequest.title}</td>
                     <td>{singleRequest.category}</td>
                     <td>{singleRequest.court}</td>
                     <td>{singleRequest.urgency}</td>
-                    <td>{singleRequest.status}</td>
+                    <td>
+                      {singleRequest.status === "Declined"
+                        ? "Declined by admin"
+                        : singleRequest.status}
+                    </td>
+                    <td>
+                      {singleRequest.status === "Declined"
+                        ? "Not created"
+                        : singleRequest.assignedCaseId || "Awaiting approval"}
+                    </td>
                   </tr>
                 );
               })}

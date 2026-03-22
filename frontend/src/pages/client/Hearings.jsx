@@ -1,32 +1,27 @@
-import { useEffect, useState } from "react";
 import "../../styles/Hearings.css";
 
 function Hearings(props) {
-  const [hearingList, setHearingList] = useState([]);
+  const hearingList = props.cases
+    .filter(function (singleCase) {
+      return singleCase.hearing || singleCase.hearingDate;
+    })
+    .map(function (singleCase) {
+      const hearingDateValue = singleCase.hearing || singleCase.hearingDate;
+      const hearingDate = new Date(hearingDateValue);
+      const today = new Date();
+      const difference = hearingDate - today;
+      const daysLeft = Math.ceil(difference / (1000 * 60 * 60 * 24));
 
-  useEffect(
-    function () {
-      const updatedHearings = props.cases.map(function (singleCase) {
-        const hearingDate = new Date(singleCase.hearingDate);
-        const today = new Date();
-        const difference = hearingDate - today;
-        const daysLeft = Math.ceil(difference / (1000 * 60 * 60 * 24));
-
-        return {
-          caseId: singleCase.id,
-          title: singleCase.title,
-          hearingDate: singleCase.hearingDate,
-          stage: singleCase.stage,
-          court: singleCase.court,
-          advocate: singleCase.advocate,
-          daysLeft: daysLeft
-        };
-      });
-
-      setHearingList(updatedHearings);
-    },
-    [props.cases]
-  );
+      return {
+        caseId: singleCase.id,
+        title: singleCase.title,
+        hearingDate: hearingDateValue,
+        stage: singleCase.stage,
+        court: singleCase.court,
+        advocate: singleCase.advocate,
+        daysLeft: daysLeft
+      };
+    });
 
   return (
     <div className="hearings-page">

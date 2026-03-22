@@ -3,6 +3,7 @@ import "../../styles/CaseRequest.css";
 
 function CaseRequest(props) {
   const [formData, setFormData] = useState({
+    adminEmail: "",
     title: "",
     category: "",
     court: "",
@@ -22,6 +23,7 @@ function CaseRequest(props) {
     event.preventDefault();
 
     if (
+      formData.adminEmail === "" ||
       formData.title === "" ||
       formData.category === "" ||
       formData.court === "" ||
@@ -32,10 +34,18 @@ function CaseRequest(props) {
       return;
     }
 
+    const cleanAdminEmail = formData.adminEmail.trim().toLowerCase();
+
+    if (!cleanAdminEmail.includes("@")) {
+      setMessage("Enter a valid admin email");
+      return;
+    }
+
     const newRequest = {
       id: Date.now(),
       clientName: props.clientName,
       clientEmail: props.clientEmail.trim().toLowerCase(),
+      adminEmail: cleanAdminEmail,
       title: formData.title,
       category: formData.category,
       court: formData.court,
@@ -51,6 +61,7 @@ function CaseRequest(props) {
     setMessage("Case request submitted successfully");
 
     setFormData({
+      adminEmail: "",
       title: "",
       category: "",
       court: "",
@@ -65,6 +76,13 @@ function CaseRequest(props) {
       <p>Fill this form to send a new case request to the admin.</p>
 
       <form className="case-form" onSubmit={handleSubmit}>
+        <input
+          type="email"
+          name="adminEmail"
+          placeholder="Admin's Email"
+          value={formData.adminEmail}
+          onChange={handleChange}
+        />
         <input
           type="text"
           name="title"
@@ -92,7 +110,7 @@ function CaseRequest(props) {
           value={formData.court}
           onChange={handleChange}
         />
-
+      
         <select
           name="urgency"
           value={formData.urgency}

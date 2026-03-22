@@ -1,60 +1,38 @@
-import React, { useEffect, useState } from "react";
 import "../../styles/home.css";
 
 function Home(props) {
-  const [upcomingCount, setUpcomingCount] = useState(0);
-  const [message, setMessage] = useState("");
-  const [nearestHearing, setNearestHearing] = useState(null);
-  const [myCases, setMyCases] = useState([]);
-  const [myRequests, setMyRequests] = useState([]);
+  const myCases = props.cases;
+  const myRequests = props.caseRequests;
+  let upcomingCount = 0;
+  let nearestHearing = null;
+  let nearestHearingDate = null;
 
-  useEffect(
-    function () {
-      const filteredCases = props.cases;
+  myCases.forEach(function (singleCase) {
+    const today = new Date();
+    const hearingValue = singleCase.hearing || singleCase.hearingDate;
 
-      const filteredRequests = props.caseRequests.filter(function (singleRequest) {
-        return singleRequest.clientEmail === props.clientEmail;
-      });
+    if (!hearingValue) {
+      return;
+    }
 
-      let count = 0;
-      let nearestCase = null;
+    const hearingDate = new Date(hearingValue);
+    const difference = hearingDate - today;
+    const daysLeft = Math.ceil(difference / (1000 * 60 * 60 * 24));
 
-      filteredCases.forEach(function (singleCase) {
-        const today = new Date();
-        const hearingValue = singleCase.hearing || singleCase.hearingDate;
+    if (daysLeft >= 0 && daysLeft <= 7) {
+      upcomingCount = upcomingCount + 1;
+    }
 
-        if (!hearingValue) {
-          return;
-        }
+    if (daysLeft >= 0 && (!nearestHearingDate || hearingDate < nearestHearingDate)) {
+      nearestHearing = singleCase;
+      nearestHearingDate = hearingDate;
+    }
+  });
 
-        const hearingDate = new Date(hearingValue);
-        const difference = hearingDate - today;
-        const daysLeft = Math.ceil(difference / (1000 * 60 * 60 * 24));
-
-        if (daysLeft >= 0 && daysLeft <= 7) {
-          count = count + 1;
-        }
-
-        if (daysLeft >= 0) {
-          if (nearestCase === null || hearingDate < new Date(nearestCase.hearingDate)) {
-            nearestCase = singleCase;
-          }
-        }
-      });
-
-      setMyCases(filteredCases);
-      setMyRequests(filteredRequests);
-      setUpcomingCount(count);
-      setNearestHearing(nearestCase);
-
-      if (count > 0) {
-        setMessage("You have hearings coming soon. Please check the hearings page.");
-      } else {
-        setMessage("All your case details are updated.");
-      }
-    },
-    [props.cases, props.caseRequests, props.clientEmail]
-  );
+  const message =
+    upcomingCount > 0
+      ? "You have hearings coming soon. Please check the hearings page."
+      : "All your case details are updated.";
 
   return (
     <div className="client-home-page">

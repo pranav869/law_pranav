@@ -8,31 +8,72 @@ import CaseRequest from "./CaseRequest";
 import MyCases from "./MyCases";
 import "../../styles/clientdashboard.css";
 
+function readStoredItems(storageKey) {
+  try {
+    const storedValue = JSON.parse(localStorage.getItem(storageKey) || "[]");
+    return Array.isArray(storedValue) ? storedValue : [];
+  } catch {
+    return [];
+  }
+}
+
+function normalizeCase(singleCase) {
+  return {
+    ...singleCase,
+    client: singleCase.client || singleCase.clientName || "",
+    clientEmail: singleCase.clientEmail
+      ? singleCase.clientEmail.trim().toLowerCase()
+      : "",
+    hearing: singleCase.hearing || singleCase.hearingDate || "",
+    document: singleCase.document || "None"
+  };
+}
+
+function normalizeCaseRequest(singleRequest, fallbackEmail) {
+  const requestEmail = singleRequest.clientEmail
+    ? singleRequest.clientEmail.trim().toLowerCase()
+    : "";
+  const adminEmail = singleRequest.adminEmail
+    ? singleRequest.adminEmail.trim().toLowerCase()
+    : "";
+
+  return {
+    ...singleRequest,
+    clientEmail:
+      requestEmail === "" || requestEmail === "client@gmail.com"
+        ? fallbackEmail
+        : requestEmail,
+    adminEmail,
+    status: singleRequest.status || "Pending",
+    assignedCaseId: singleRequest.assignedCaseId || ""
+  };
+}
+
+function normalizeCaseRequests(storedRequests, fallbackEmail) {
+  return storedRequests.map((singleRequest) =>
+    normalizeCaseRequest(singleRequest, fallbackEmail)
+  );
+}
+
 function ClientDashboard() {
   const navigate = useNavigate();
   const storedUser = JSON.parse(localStorage.getItem("currentUser") || "null");
-
-  const [clientName, setClientName] = useState(function () {
-    return (
-      storedUser?.name ||
-      localStorage.getItem("clientName") ||
-      "Vishal Client"
-    );
-  });
-  const [clientEmail, setClientEmail] = useState(function () {
-    return (
-      storedUser?.email ||
-      localStorage.getItem("loggedInClientEmail") ||
-      "client@gmail.com"
-    );
-  });
-  const [cases, setCases] = useState([]);
-  const [documents, setDocuments] = useState([]);
-  const [caseRequests, setCaseRequests] = useState([]);
-  const [hasLoadedStorage, setHasLoadedStorage] = useState(false);
+  const clientName =
+    storedUser?.name ||
+    localStorage.getItem("clientName") ||
+    "Vishal Client";
+  const clientEmail =
+    storedUser?.email ||
+    localStorage.getItem("loggedInClientEmail") ||
+    "client@gmail.com";
 
   const cleanClientEmail = clientEmail.trim().toLowerCase();
   const cleanClientName = clientName.trim().toLowerCase();
+  const [cases, setCases] = useState(() => readStoredItems("cases").map(normalizeCase));
+  const [documents, setDocuments] = useState(() => readStoredItems("documents"));
+  const [caseRequests, setCaseRequests] = useState(() =>
+    normalizeCaseRequests(readStoredItems("caseRequests"), cleanClientEmail)
+  );
 
   const myCases = cases.filter(function (singleCase) {
     const caseEmail = singleCase.clientEmail
@@ -66,103 +107,43 @@ function ClientDashboard() {
   });
 
   useEffect(function () {
-    const latestUser = JSON.parse(localStorage.getItem("currentUser") || "null");
-    const storedName = latestUser?.name || localStorage.getItem("clientName");
-    const storedEmail =
-      latestUser?.email || localStorage.getItem("loggedInClientEmail");
-    const storedCases = JSON.parse(localStorage.getItem("cases") || "[]");
-    const storedDocuments = JSON.parse(localStorage.getItem("documents"));
-    const storedRequests = JSON.parse(localStorage.getItem("caseRequests"));
+    localStorage.setItem("cases", JSON.stringify(cases));
+  }, [cases]);
 
-    if (storedName) {
-      setClientName(storedName);
-    }
+  useEffect(function () {
+    localStorage.setItem("documents", JSON.stringify(documents));
+  }, [documents]);
 
-    if (storedEmail) {
-      setClientEmail(storedEmail);
-    }
+  useEffect(function () {
+    localStorage.setItem("caseRequests", JSON.stringify(caseRequests));
+  }, [caseRequests]);
 
-    if (storedCases.length > 0) {
-      const normalizedCases = storedCases.map(function (singleCase) {
-        return {
-          ...singleCase,
-          client: singleCase.client || singleCase.clientName || "",
-          clientEmail: singleCase.clientEmail
-            ? singleCase.clientEmail.trim().toLowerCase()
-            : "",
-          hearing: singleCase.hearing || singleCase.hearingDate || "",
-          document: singleCase.document || "None"
-        };
-      });
-
-      setCases(normalizedCases);
-      localStorage.setItem("cases", JSON.stringify(normalizedCases));
-    } else {
-      setCases([]);
-      localStorage.setItem("cases", JSON.stringify([]));
-    }
-
-    if (storedDocuments && storedDocuments.length > 0) {
-      setDocuments(storedDocuments);
-    } else {
-      setDocuments([]);
-      localStorage.setItem("documents", JSON.stringify([]));
-    }
-
-    if (storedRequests && storedRequests.length > 0) {
-      const updatedRequests = storedRequests.map(function (singleRequest) {
-        const requestEmail = singleRequest.clientEmail
-          ? singleRequest.clientEmail.trim().toLowerCase()
-          : "";
-
-        if (
-          requestEmail === "" ||
-          requestEmail === "client@gmail.com"
-        ) {
-          return {
-            ...singleRequest,
-            clientEmail: storedEmail ? storedEmail.trim().toLowerCase() : cleanClientEmail
-          };
+  useEffect(
+    function () {
+      function syncStoredData(event) {
+        if (!event || event.key === "cases") {
+          setCases(readStoredItems("cases").map(normalizeCase));
         }
 
-        return {
-          ...singleRequest,
-          clientEmail: requestEmail
-        };
-      });
+        if (!event || event.key === "documents") {
+          setDocuments(readStoredItems("documents"));
+        }
 
-      setCaseRequests(updatedRequests);
-      localStorage.setItem("caseRequests", JSON.stringify(updatedRequests));
-    } else {
-      localStorage.setItem("caseRequests", JSON.stringify([]));
-    }
+        if (!event || event.key === "caseRequests") {
+          setCaseRequests(
+            normalizeCaseRequests(readStoredItems("caseRequests"), cleanClientEmail)
+          );
+        }
+      }
 
-    setHasLoadedStorage(true);
-  }, []);
+      window.addEventListener("storage", syncStoredData);
 
-  useEffect(function () {
-    if (!hasLoadedStorage) {
-      return;
-    }
-
-    localStorage.setItem("cases", JSON.stringify(cases));
-  }, [cases, hasLoadedStorage]);
-
-  useEffect(function () {
-    if (!hasLoadedStorage) {
-      return;
-    }
-
-    localStorage.setItem("documents", JSON.stringify(documents));
-  }, [documents, hasLoadedStorage]);
-
-  useEffect(function () {
-    if (!hasLoadedStorage) {
-      return;
-    }
-
-    localStorage.setItem("caseRequests", JSON.stringify(caseRequests));
-  }, [caseRequests, hasLoadedStorage]);
+      return function cleanupStorageListener() {
+        window.removeEventListener("storage", syncStoredData);
+      };
+    },
+    [cleanClientEmail]
+  );
 
   function handleLogout() {
     localStorage.removeItem("role");
